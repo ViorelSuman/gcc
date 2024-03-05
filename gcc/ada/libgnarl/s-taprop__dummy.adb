@@ -36,6 +36,8 @@
 
 package body System.Task_Primitives.Operations is
 
+   use System.OS_Locks;
+   use System.Parameters;
    use System.Tasking;
 
    pragma Warnings (Off);
