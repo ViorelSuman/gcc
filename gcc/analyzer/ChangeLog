@@ -1,20 +1,4 @@
-2025-05-23  Release Manager
-
-	* GCC 14.3.0 released.
-
-2024-11-20  David Malcolm  <dmalcolm@redhat.com>
-
-	Backported from master:
-	2024-07-04  David Malcolm  <dmalcolm@redhat.com>
-
-	PR analyzer/115724
-	* kf.cc (register_known_functions): Add __error_alias and
-	__error_at_line_alias.
-
-2024-11-20  David Malcolm  <dmalcolm@redhat.com>
-
-	Backported from master:
-	2024-05-03  David Malcolm  <dmalcolm@redhat.com>
+2024-05-03  David Malcolm  <dmalcolm@redhat.com>
 
 	PR analyzer/111475
 	* analyzer.cc (is_special_named_call_p): Add "look_in_std" param.
@@ -44,36 +28,6 @@
 	* sm-signal.cc (signal_unsafe_p): Consider "std::" copies of the
 	functions as also being async-signal-unsafe.
 	(signal_state_machine::on_stmt): Consider "std::signal".
-
-2024-08-01  Release Manager
-
-	* GCC 14.2.0 released.
-
-2024-07-19  Daniel Bertalan  <dani@danielbertalan.dev>
-
-	Backported from master:
-	2024-07-12  Daniel Bertalan  <dani@danielbertalan.dev>
-
-	* diagnostic-manager.cc (saved_diagnostic::saved_diagnostic):
-	Change NULL to nullptr.
-	(struct null_assignment_sm_context): Likewise.
-	* infinite-loop.cc: Likewise.
-	* infinite-recursion.cc: Likewise.
-	* varargs.cc (va_list_state_machine::on_leak): Likewise.
-
-2024-07-18  David Malcolm  <dmalcolm@redhat.com>
-
-	Backported from master:
-	2024-05-15  David Malcolm  <dmalcolm@redhat.com>
-
-	PR analyzer/114899
-	* access-diagram.cc
-	(written_svalue_spatial_item::get_label_string): Bulletproof
-	against SSA_NAME_VAR being null.
-
-2024-05-07  Release Manager
-
-	* GCC 14.1.0 released.
 
 2024-04-12  Stefan Schulze Frielinghaus  <stefansf@linux.ibm.com>
 
