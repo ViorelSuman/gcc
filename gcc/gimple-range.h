@@ -55,7 +55,6 @@ public:
   virtual bool range_on_entry (vrange &r, basic_block bb, tree name) override;
   virtual bool range_on_exit (vrange &r, basic_block bb, tree name) override;
   void export_global_ranges ();
-  inline gori_compute &gori ()  { return m_cache.m_gori; }
   virtual void dump (FILE *f) override;
   void debug ();
   void dump_bb (FILE *f, basic_block bb);
@@ -82,6 +81,23 @@ protected:
 extern gimple_ranger *enable_ranger (struct function *m,
 				     bool use_imm_uses = true);
 extern void disable_ranger (struct function *);
+
+class assume_query : public range_query
+{
+public:
+  assume_query ();
+  ~assume_query ();
+  bool assume_range_p (vrange &r, tree name);
+  virtual bool range_of_expr (vrange &r, tree expr, gimple * = NULL);
+  void dump (FILE *f);
+protected:
+  void calculate_stmt (gimple *s, vrange &lhs_range, fur_source &src);
+  void calculate_op (tree op, gimple *s, vrange &lhs, fur_source &src);
+  void calculate_phi (gphi *phi, vrange &lhs_range, fur_source &src);
+  void check_taken_edge (edge e, fur_source &src);
+
+  ssa_lazy_cache global;
+};
 
 // DOM based ranger for fast VRP.
 // This must be processed in DOM order, and does only basic range operations.
