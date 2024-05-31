@@ -1090,12 +1090,7 @@ c_cpp_builtins (cpp_reader *pfile)
 	  cpp_define (pfile, "__cpp_variadic_friend=202403L");
 	}
       if (flag_concepts)
-        {
-	  if (flag_concepts_ts && cxx_dialect < cxx20)
-            cpp_define (pfile, "__cpp_concepts=201507L");
-	  else if (cxx_dialect > cxx14)
-	    cpp_define (pfile, "__cpp_concepts=202002L");
-        }
+	cpp_define (pfile, "__cpp_concepts=202002L");
       if (flag_contracts)
 	{
 	  cpp_define (pfile, "__cpp_contracts=201906L");
