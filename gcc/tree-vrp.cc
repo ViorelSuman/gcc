@@ -223,7 +223,7 @@ remove_unreachable::handle_early (gimple *s, edge e)
   // Set the global value for each.
   FOR_EACH_GORI_EXPORT_NAME (m_ranger.gori_ssa (), e->src, name)
     {
-      Value_Range r (TREE_TYPE (name));
+      value_range r (TREE_TYPE (name));
       m_ranger.range_on_entry (r, e->dest, name);
       // Nothing at this late stage we can do if the write fails.
       if (!set_range_info (name, r))
@@ -333,8 +333,8 @@ remove_unreachable::remove_and_update_globals ()
       FOR_EACH_GORI_EXPORT_NAME (m_ranger.gori_ssa (), e->src, name)
 	{
 	  // Ensure the cache is set for NAME in the succ block.
-	  Value_Range r(TREE_TYPE (name));
-	  Value_Range ex(TREE_TYPE (name));
+	  value_range r(TREE_TYPE (name));
+	  value_range ex(TREE_TYPE (name));
 	  m_ranger.range_on_entry (r, e->dest, name);
 	  m_ranger.range_on_entry (ex, EXIT_BLOCK_PTR_FOR_FN (cfun), name);
 	  // If the range produced by this __builtin_unreachacble expression
@@ -381,8 +381,8 @@ remove_unreachable::remove_and_update_globals ()
       name = ssa_name (i);
       if (!name || SSA_NAME_IN_FREE_LIST (name))
 	continue;
-      Value_Range r (TREE_TYPE (name));
-      Value_Range exp_range (TREE_TYPE (name));
+      value_range r (TREE_TYPE (name));
+      value_range exp_range (TREE_TYPE (name));
       r.set_undefined ();
       FOR_EACH_IMM_USE_FAST (use_p, iter, name)
 	{
@@ -1112,7 +1112,7 @@ execute_ranger_vrp (struct function *fun, bool final_p)
   if (dump_file && (dump_flags & TDF_DETAILS))
     ranger->dump (dump_file);
 
-  if (Value_Range::supports_type_p (TREE_TYPE
+  if (value_range::supports_type_p (TREE_TYPE
 				     (TREE_TYPE (current_function_decl)))
       && flag_ipa_vrp
       && !lookup_attribute ("noipa", DECL_ATTRIBUTES (current_function_decl)))
@@ -1120,7 +1120,7 @@ execute_ranger_vrp (struct function *fun, bool final_p)
       edge e;
       edge_iterator ei;
       bool found = false;
-      Value_Range return_range (TREE_TYPE (TREE_TYPE (current_function_decl)));
+      value_range return_range (TREE_TYPE (TREE_TYPE (current_function_decl)));
       FOR_EACH_EDGE (e, ei, EXIT_BLOCK_PTR_FOR_FN (cfun)->preds)
 	if (greturn *ret = dyn_cast <greturn *> (*gsi_last_bb (e->src)))
 	  {
@@ -1131,7 +1131,7 @@ execute_ranger_vrp (struct function *fun, bool final_p)
 		found = true;
 		continue;
 	      }
-	    Value_Range r (TREE_TYPE (retval));
+	    value_range r (TREE_TYPE (retval));
 	    if (ranger->range_of_expr (r, retval, ret)
 		&& !r.undefined_p ()
 		&& !r.varying_p ())
@@ -1208,7 +1208,7 @@ public:
 	tree name = gimple_range_ssa_p (PHI_RESULT (psi.phi ()));
 	if (name)
 	  {
-	    Value_Range vr(TREE_TYPE (name));
+	    value_range vr(TREE_TYPE (name));
 	    m_dom_ranger->range_of_stmt (vr, psi.phi (), name);
 	  }
       }
@@ -1225,7 +1225,7 @@ public:
     tree type = gimple_range_type (s);
     if (type)
       {
-	Value_Range vr(type);
+	value_range vr(type);
 	m_dom_ranger->range_of_stmt (vr, s);
       }
   }
@@ -1334,6 +1334,68 @@ public:
   const pass_data &data;
   bool final_p;
 }; // class pass_vrp
+
+const pass_data pass_data_assumptions =
+{
+  GIMPLE_PASS, /* type */
+  "assumptions", /* name */
+  OPTGROUP_NONE, /* optinfo_flags */
+  TV_TREE_ASSUMPTIONS, /* tv_id */
+  PROP_ssa, /* properties_required */
+  PROP_assumptions_done, /* properties_provided */
+  0, /* properties_destroyed */
+  0, /* todo_flags_start */
+  0, /* todo_flags_end */
+};
+
+class pass_assumptions : public gimple_opt_pass
+{
+public:
+  pass_assumptions (gcc::context *ctxt)
+    : gimple_opt_pass (pass_data_assumptions, ctxt)
+  {}
+
+  /* opt_pass methods: */
+  bool gate (function *fun) final override { return fun->assume_function; }
+  unsigned int execute (function *) final override
+    {
+      assume_query query;
+      if (dump_file)
+	fprintf (dump_file, "Assumptions :\n--------------\n");
+
+      for (tree arg = DECL_ARGUMENTS (cfun->decl); arg; arg = DECL_CHAIN (arg))
+	{
+	  tree name = ssa_default_def (cfun, arg);
+	  if (!name || !gimple_range_ssa_p (name))
+	    continue;
+	  tree type = TREE_TYPE (name);
+	  if (!value_range::supports_type_p (type))
+	    continue;
+	  value_range assume_range (type);
+	  if (query.assume_range_p (assume_range, name))
+	    {
+	      // Set the global range of NAME to anything calculated.
+	      set_range_info (name, assume_range);
+	      if (dump_file)
+		{
+		  print_generic_expr (dump_file, name, TDF_SLIM);
+		  fprintf (dump_file, " -> ");
+		  assume_range.dump (dump_file);
+		  fputc ('\n', dump_file);
+		}
+	    }
+	}
+      if (dump_file)
+	{
+	  fputc ('\n', dump_file);
+	  gimple_dump_cfg (dump_file, dump_flags & ~TDF_DETAILS);
+	  if (dump_flags & TDF_DETAILS)
+	    query.dump (dump_file);
+	}
+      return TODO_discard_function;
+    }
+
+}; // class pass_assumptions
 
 } // anon namespace
 
