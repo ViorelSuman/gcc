@@ -1521,9 +1521,12 @@ convert_to_void (tree expr, impl_conv_void implicit, tsubst_flags_t complain)
       break;
 
     case CO_AWAIT_EXPR:
-      if (auto awr = co_await_get_resume_call (expr))
-	convert_to_void (awr, implicit, complain);
-      break;
+      {
+	auto awr = co_await_get_resume_call (expr);
+	if (awr && *awr)
+	  *awr = convert_to_void (*awr, implicit, complain);
+	break;
+      }
 
     default:;
     }
