@@ -4678,6 +4678,7 @@ morph_fn_to_coro (tree orig, tree *resumer, tree *destroyer)
   /* Create the coro frame type, as far as it can be known at this stage.
      1. Types we already know.  */
 
+  tree fn_return_type = TREE_TYPE (TREE_TYPE (orig));
   tree promise_type = get_coroutine_promise_type (orig);
   tree fn_return_type = TREE_TYPE (TREE_TYPE (orig));
   bool void_ramp_p = VOID_TYPE_P (fn_return_type);
