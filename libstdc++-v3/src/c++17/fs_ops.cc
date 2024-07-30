@@ -829,7 +829,7 @@ namespace
   struct auto_win_file_handle
   {
     explicit
-    auto_win_file_handle(const wchar_t* p, std::error_code& ec) noexcept
+    auto_win_file_handle(const wchar_t* p)
     : handle(CreateFileW(p, 0,
 			 FILE_SHARE_DELETE | FILE_SHARE_READ | FILE_SHARE_WRITE,
 			 0, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, 0)),
@@ -865,7 +865,7 @@ namespace
 #endif
 
 #ifdef _GLIBCXX_HAVE_SYS_STAT_H
-#ifdef NEED_DO_COPY_FILE // Only define this once, not in cow-fs_ops.o too
+#ifdef NEED_DO_COPY_FILE // Only define this once, not in cow-ops.o too
 bool
 fs::equiv_files([[maybe_unused]] const char_type* p1, const stat_type& st1,
 		[[maybe_unused]] const char_type* p2, const stat_type& st2,
@@ -880,14 +880,23 @@ fs::equiv_files([[maybe_unused]] const char_type* p1, const stat_type& st1,
   if (st1.st_mode != st2.st_mode || st1.st_dev != st2.st_dev)
     return false;
 
-  // Use GetFileInformationByHandle to get more info about the files.
-  if (auto_win_file_handle h1{p1, ec})
-    if (auto_win_file_handle h2{p2, ec})
-      if (h1.get_info() && h2.get_info())
-	return h1.info.dwVolumeSerialNumber == h2.info.dwVolumeSerialNumber
-		 && h1.info.nFileIndexHigh == h2.info.nFileIndexHigh
-		 && h1.info.nFileIndexLow == h2.info.nFileIndexLow;
-  return false;
+  // Need to use GetFileInformationByHandle to get more info about the files.
+  auto_win_file_handle h1(p1);
+  auto_win_file_handle h2(p2);
+  if (!h1 || !h2)
+    {
+      if (!h1 && !h2)
+	ec = __last_system_error();
+      return false;
+    }
+  if (!h1.get_info() || !h2.get_info())
+    {
+      ec = __last_system_error();
+      return false;
+    }
+  return h1.info.dwVolumeSerialNumber == h2.info.dwVolumeSerialNumber
+	   && h1.info.nFileIndexHigh == h2.info.nFileIndexHigh
+	   && h1.info.nFileIndexLow == h2.info.nFileIndexLow;
 #endif // _GLIBCXX_FILESYSTEM_IS_WINDOWS
 }
 #endif // NEED_DO_COPY_FILE
@@ -914,8 +923,18 @@ fs::equivalent(const path& p1, const path& p2, error_code& ec) noexcept
   else
     err = errno;
 
-  if (err)
-    ec.assign(err, std::generic_category());
+  if (exists(s1) && exists(s2))
+    {
+      if (is_other(s1) && is_other(s2))
+	{
+	  ec = std::__unsupported();
+	  return false;
+	}
+      ec.clear();
+      if (is_other(s1) || is_other(s2))
+	return false;
+      return fs::equiv_files(p1.c_str(), st1, p2.c_str(), st2, ec);
+    }
   else if (!exists(s1) || !exists(s2))
     ec = std::make_error_code(std::errc::no_such_file_or_directory);
   else
@@ -1004,7 +1023,7 @@ std::uintmax_t
 fs::hard_link_count(const path& p, error_code& ec) noexcept
 {
 #if _GLIBCXX_FILESYSTEM_IS_WINDOWS
-  auto_win_file_handle h(p.c_str(), ec);
+  auto_win_file_handle h(p.c_str());
   if (h && h.get_info())
     {
       ec.clear();
