@@ -2,5 +2,6 @@
 // { dg-xfail-if "see PR c++/118245" { c++20 } }
 // Test for ODR deduplication
 
+#define CHECK_ODR_VIOLATIONS
 #include "lambda-7.h"
 import "lambda-7_a.H";
