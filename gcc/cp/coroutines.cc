@@ -1183,30 +1183,14 @@ build_co_await (location_t loc, tree a, suspend_point_kind suspend_kind,
   if (!glvalue_p (o))
     o = get_target_expr (o, tf_warning_or_error);
 
-  /* [expr.await]/3.4 e is an lvalue referring to the result of evaluating the
-     (possibly-converted) o.
-
-     So, either reuse an existing stable lvalue such as a variable or
-     COMPONENT_REF thereof, or create a new a coroutine state frame variable
-     for the awaiter, since it must persist across suspension.  */
-  tree e_var = NULL_TREE;
   tree e_proxy = o;
-  if (is_stable_lvalue (o))
+  if (glvalue_p (o))
     o = NULL_TREE; /* Use the existing entity.  */
-  else /* We need a non-temp var.  */
+  else /* We need to materialise it.  */
     {
-      tree p_type = TREE_TYPE (o);
-      tree o_a = o;
-      if (glvalue_p (o))
-	{
-	  /* Build a reference variable for a non-stable lvalue o.  */
-	  p_type = cp_build_reference_type (p_type, xvalue_p (o));
-	  o_a = build_address (o);
-	  o_a = cp_fold_convert (p_type, o_a);
-	}
-      e_var = get_awaitable_var (suspend_kind, p_type);
-      o = cp_build_init_expr (loc, e_var, o_a);
-      e_proxy = convert_from_reference (e_var);
+      e_proxy = get_awaitable_var (suspend_kind, o_type);
+      o = cp_build_init_expr (loc, e_proxy, o);
+      e_proxy = convert_from_reference (e_proxy);
     }
 
   /* I suppose we could check that this is contextually convertible to bool.  */
