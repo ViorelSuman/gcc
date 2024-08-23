@@ -246,6 +246,16 @@ namespace __detail
 			      copy_backward_result<_Iter, _Out>>
     __copy_or_move_backward(_Iter __first, _Sent __last, _Out __result);
 
+  template<bool _IsMove, typename _Iter, typename _Out>
+    constexpr void
+    __assign_one(_Iter& __iter, _Out& __result)
+    {
+      if constexpr (_IsMove)
+	  *__result = std::move(*__iter);
+      else
+	  *__result = *__iter;
+    }
+
   template<bool _IsMove,
 	   input_iterator _Iter, sentinel_for<_Iter> _Sent,
 	   weakly_incrementable _Out>
@@ -305,14 +315,14 @@ namespace __detail
 		    __builtin_memmove(__result, __first,
 				      sizeof(_ValueTypeI) * __num);
 		  else if (__num == 1)
-		    __detail::__assign_one<_IsMove>(__result, __first);
+		    ranges::__assign_one<_IsMove>(__first, __result);
 		  return {__first + __num, __result + __num};
 		}
 	    }
 
 	  for (auto __n = __last - __first; __n > 0; --__n)
 	    {
-	      __detail::__assign_one<_IsMove>(__result, __first);
+	      ranges::__assign_one<_IsMove>(__first, __result);
 	      ++__first;
 	      ++__result;
 	    }
@@ -322,7 +332,7 @@ namespace __detail
 	{
 	  while (__first != __last)
 	    {
-	      __detail::__assign_one<_IsMove>(__result, __first);
+	      ranges::__assign_one<_IsMove>(__first, __result);
 	      ++__first;
 	      ++__result;
 	    }
@@ -429,13 +439,12 @@ namespace __detail
 		{
 		  using _ValueTypeI = iter_value_t<_Iter>;
 		  auto __num = __last - __first;
-		  __result -= __num;
 		  if (__num > 1) [[likely]]
-		    __builtin_memmove(__result, __first,
+		    __builtin_memmove(__result - __num, __first,
 				      sizeof(_ValueTypeI) * __num);
 		  else if (__num == 1)
-		    __detail::__assign_one<_IsMove>(__result, __first);
-		  return {__first + __num, __result};
+		    ranges::__assign_one<_IsMove>(__first, __result);
+		  return {__first + __num, __result - __num};
 		}
 	    }
 
@@ -446,7 +455,7 @@ namespace __detail
 	    {
 	      --__tail;
 	      --__result;
-	      __detail::__assign_one<_IsMove>(__result, __tail);
+	      ranges::__assign_one<_IsMove>(__tail, __result);
 	    }
 	  return {std::move(__lasti), std::move(__result)};
 	}
@@ -459,7 +468,7 @@ namespace __detail
 	    {
 	      --__tail;
 	      --__result;
-	      __detail::__assign_one<_IsMove>(__result, __tail);
+	      ranges::__assign_one<_IsMove>(__tail, __result);
 	    }
 	  return {std::move(__lasti), std::move(__result)};
 	}
