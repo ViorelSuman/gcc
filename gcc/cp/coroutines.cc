@@ -1971,14 +1971,11 @@ expand_one_await_expression (tree *expr, tree *await_expr, void *d)
   /* Implement the suspend, a scope exit without clean ups.  */
   r = build_call_expr_internal_loc (loc, IFN_CO_SUSPN, void_type_node, 1,
 				    is_cont ? cont : susp);
-  r = coro_build_cvt_void_expr_stmt (r, loc);
-  add_stmt (r); /*   goto ret;  */
+  finish_expr_stmt (r); /* This will eventually expand to 'goto return'.  */
   finish_case_label (loc, integer_one_node, NULL_TREE); /*  case 1:  */
-  r = build1_loc (loc, GOTO_EXPR, void_type_node, resume_label);
-  add_stmt (r); /*  goto resume;  */
+  add_stmt (build_stmt (loc, GOTO_EXPR, resume_label)); /*  goto resume;  */
   finish_case_label (loc, NULL_TREE, NULL_TREE); /* default:;  */
-  r = build1_loc (loc, GOTO_EXPR, void_type_node, destroy_label);
-  add_stmt (r); /* goto destroy;  */
+  add_stmt (build_stmt (loc, GOTO_EXPR, destroy_label)); /* goto destroy;  */
 
   finish_switch_stmt (sw);
   add_stmt (build_stmt (loc, LABEL_EXPR, destroy_label));
@@ -2316,10 +2313,6 @@ build_actor_fn (location_t loc, tree coro_frame_type, tree actor, tree fnbody,
 
   tree destroy_dispatcher = begin_switch_stmt ();
   finish_switch_cond (rat, destroy_dispatcher);
-  tree ddeflab = finish_case_label (loc, NULL_TREE, NULL_TREE);
-  tree b = build_call_expr_loc (loc, builtin_decl_explicit (BUILT_IN_TRAP), 0);
-  b = coro_build_cvt_void_expr_stmt (b, loc);
-  add_stmt (b);
 
   /* The destroy point numbered #1 is special, in that it is reached from a
      coroutine that is suspended after re-throwing from unhandled_exception().
@@ -2336,15 +2329,13 @@ build_actor_fn (location_t loc, tree coro_frame_type, tree actor, tree fnbody,
     {
       tree l_num = build_int_cst (short_unsigned_type_node, lab_num);
       finish_case_label (loc, l_num, NULL_TREE);
-      b = build_call_expr_internal_loc (loc, IFN_CO_ACTOR, void_type_node, 1,
-					l_num);
-      finish_expr_stmt (b);
+      tree c = build_call_expr_internal_loc (loc, IFN_CO_ACTOR, void_type_node,
+					     1, l_num);
+      finish_expr_stmt (c);
       finish_break_stmt ();
       lab_num += 2;
     }
-  b = build_case_label (NULL_TREE, NULL_TREE,
-			create_anon_label_with_ctx (loc, actor));
-  add_stmt (b);
+  finish_case_label (loc, NULL_TREE, NULL_TREE);
   finish_break_stmt ();
 
   /* Finish the destroy dispatcher.  */
@@ -2364,13 +2355,7 @@ build_actor_fn (location_t loc, tree coro_frame_type, tree actor, tree fnbody,
   finish_switch_cond (rat, dispatcher);
   finish_case_label (loc, build_int_cst (short_unsigned_type_node, 0),
 		     NULL_TREE);
-  b = build1 (GOTO_EXPR, void_type_node, actor_begin_label);
-  add_stmt (b);
-
-  tree rdeflab = finish_case_label (loc, NULL_TREE, NULL_TREE);
-  b = build_call_expr_loc (loc, builtin_decl_explicit (BUILT_IN_TRAP), 0);
-  b = coro_build_cvt_void_expr_stmt (b, loc);
-  add_stmt (b);
+  add_stmt (build_stmt (loc, GOTO_EXPR, actor_begin_label));
 
   lab_num = 2;
   /* The final resume should be made to hit the default (trap, UB) entry
@@ -2380,15 +2365,13 @@ build_actor_fn (location_t loc, tree coro_frame_type, tree actor, tree fnbody,
     {
       tree l_num = build_int_cst (short_unsigned_type_node, lab_num);
       finish_case_label (loc, l_num, NULL_TREE);
-      b = build_call_expr_internal_loc (loc, IFN_CO_ACTOR, void_type_node, 1,
-					l_num);
-      finish_expr_stmt (b);
+      tree c = build_call_expr_internal_loc (loc, IFN_CO_ACTOR, void_type_node,
+					     1, l_num);
+      finish_expr_stmt (c);
       finish_break_stmt ();
       lab_num += 2;
     }
-  b = build_case_label (NULL_TREE, NULL_TREE,
-			create_anon_label_with_ctx (loc, actor));
-  add_stmt (b);
+  finish_case_label (loc, NULL_TREE, NULL_TREE);
   finish_break_stmt ();
 
   /* Finish the resume dispatcher.  */
