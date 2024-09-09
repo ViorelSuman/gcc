@@ -2157,11 +2157,13 @@ public:
   : gcc_diagnostic_option_manager (0 /* lang_mask */)
   {
   }
-  int option_enabled_p (int) const final override
+  int option_enabled_p (diagnostic_option_id) const final override
   {
     return true;
   }
-  char *make_option_name (int, diagnostic_t, diagnostic_t) const final override
+  char *make_option_name (diagnostic_option_id,
+			  diagnostic_t,
+			  diagnostic_t) const final override
   {
     return nullptr;
   }
