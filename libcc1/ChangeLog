@@ -1,14 +1,9 @@
-2025-05-23  Release Manager
+2024-09-20  David Malcolm  <dmalcolm@redhat.com>
 
-	* GCC 14.3.0 released.
-
-2024-08-01  Release Manager
-
-	* GCC 14.2.0 released.
-
-2024-05-07  Release Manager
-
-	* GCC 14.1.0 released.
+	PR other/116613
+	* context.cc: Include "diagnostic-format-text.h".
+	(plugin_print_error_function): Update first param from
+	diagnostic_context * to diagnostic_text_output_format &.
 
 2024-03-16  Francois-Xavier Coudert  <fxcoudert@gcc.gnu.org>
 
