@@ -1,6 +1,5 @@
 // PR c++/116634
 // { dg-do compile { target c++11 } }
-// { dg-additional-options -fpermissive }
 
 namespace std {
   using size_t = decltype(sizeof(42));
@@ -21,7 +20,7 @@ private:
 template<int N>
 struct Any final {
     constexpr
-    Any(ConstString (&&_vec)[N]) noexcept: vec(_vec){} // { dg-warning "array" }
+    Any(ConstString (&&_vec)[N]) noexcept: vec(_vec){} // { dg-error "array" }
 
     ConstString vec[N];
 };
@@ -33,5 +32,5 @@ auto Any_of(const char (&...c1)[N1]) -> Any<static_cast<int>(sizeof...(N1))> {
 }
 
 int main() {
-  constexpr static const auto aa1 = Any_of("abcd", "def");
+  constexpr static const auto aa1 = Any_of("abcd", "def"); // { dg-message {"abcd", "def"} }
 }
