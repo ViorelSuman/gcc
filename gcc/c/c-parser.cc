@@ -10698,7 +10698,7 @@ c_parser_generic_selection (c_parser *parser)
       if (FUNCTION_POINTER_TYPE_P (selector_type)
 	  && TYPE_QUALS (TREE_TYPE (selector_type)) != TYPE_UNQUALIFIED)
 	selector_type
-	  = build_pointer_type (TYPE_MAIN_VARIANT (TREE_TYPE (selector_type)));
+	  = c_build_pointer_type (TYPE_MAIN_VARIANT (TREE_TYPE (selector_type)));
     }
 
   if (!c_parser_require (parser, CPP_COMMA, "expected %<,%>"))

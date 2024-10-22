@@ -7501,6 +7501,10 @@ grokdeclarator (const struct c_declarator *declarator,
 		/* C99 6.7.5.2p4 */
 		if (decl_context == TYPENAME)
 		  warning (0, "%<[*]%> not in a declaration");
+		/* Array of unspecified size.  */
+		tree upper = build2 (COMPOUND_EXPR, TREE_TYPE (size_zero_node),
+				     integer_zero_node, size_zero_node);
+		itype = build_index_type (upper);
 		size_varies = true;
 	      }
 
@@ -7532,18 +7536,11 @@ grokdeclarator (const struct c_declarator *declarator,
 	       modify the shared type, so we gcc_assert (itype)
 	       below.  */
 	      {
-		/* Identify typeless storage as introduced in C2Y
-		   and supported also in earlier language modes.  */
-		bool typeless = (char_type_p (type)
-				 && !(type_quals & TYPE_QUAL_ATOMIC))
-				|| (AGGREGATE_TYPE_P (type)
-				    && TYPE_TYPELESS_STORAGE (type));
-
 		addr_space_t as = DECODE_QUAL_ADDR_SPACE (type_quals);
 		if (!ADDR_SPACE_GENERIC_P (as) && as != TYPE_ADDR_SPACE (type))
-		  type = build_qualified_type (type,
-					       ENCODE_QUAL_ADDR_SPACE (as));
-		type = build_array_type (type, itype, typeless);
+		  type = c_build_qualified_type (type,
+						 ENCODE_QUAL_ADDR_SPACE (as));
+		type = c_build_array_type (type, itype);
 	      }
 
 	    if (type != error_mark_node)

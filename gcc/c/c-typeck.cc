@@ -358,7 +358,7 @@ qualify_type (tree type, tree like)
 }
 
 
-/* Check consistency of type TYPE.  For derived types, we test that
+/* Check consistency of type TYP.E  For derived types, we test that
    C_TYPE_VARIABLE_SIZE and C_TYPE_VARIABLY_MODIFIED are consistent with
    the requirements of the base type.  We also check that arrays with a
    non-constant length are marked with C_TYPE_VARIABLE_SIZE. If any
@@ -489,17 +489,6 @@ c_build_array_type (tree type, tree domain)
 
   return c_set_type_bits (ret, type);
 }
-
-
-/* Build an array type of unspecified size.  */
-tree
-c_build_array_type_unspecified (tree type)
-{
-  tree upper = build2 (COMPOUND_EXPR, TREE_TYPE (size_zero_node),
-		       integer_zero_node, size_zero_node);
-  return c_build_array_type (type, build_index_type (upper));
-}
-
 
 tree
 c_build_type_attribute_qual_variant (tree type, tree attrs, int quals)
@@ -685,9 +674,11 @@ composite_type_internal (tree t1, tree t2, struct composite_cache* cache)
 	  }
 
 	/* Save space: see if the result is identical to one of the args.  */
-	if (elt == TREE_TYPE (t1) && use1)
+	if (elt == TREE_TYPE (t1) && TYPE_DOMAIN (t1)
+	    && (d2_variable || d2_zero || !d1_variable))
 	  return c_build_type_attribute_variant (t1, attributes);
-	if (elt == TREE_TYPE (t2) && use2)
+	if (elt == TREE_TYPE (t2) && TYPE_DOMAIN (t2)
+	    && (d1_variable || d1_zero || !d2_variable))
 	  return c_build_type_attribute_variant (t2, attributes);
 
 	if (elt == TREE_TYPE (t1) && !TYPE_DOMAIN (t2) && !TYPE_DOMAIN (t1))
@@ -702,7 +693,13 @@ composite_type_internal (tree t1, tree t2, struct composite_cache* cache)
 	   back at the end.  */
 	quals = TYPE_QUALS (strip_array_types (elt));
 	unqual_elt = c_build_qualified_type (elt, TYPE_UNQUALIFIED);
-	t1 = c_build_array_type (unqual_elt, TYPE_DOMAIN (use1 ? t1 : t2));
+	t1 = c_build_array_type (unqual_elt,
+				 TYPE_DOMAIN ((TYPE_DOMAIN (t1)
+					      && (d2_variable
+						  || d2_zero
+						  || !d1_variable))
+					      ? t1
+					      : t2));
 
 	/* Check that a type which has a varying outermost dimension
 	   got marked has having a variable size.  */
@@ -1390,6 +1387,9 @@ comptypes_verify (tree type1, tree type2)
   if (type1 == type2 || !type1 || !type2
       || TREE_CODE (type1) == ERROR_MARK || TREE_CODE (type2) == ERROR_MARK)
     return true;
+
+  gcc_checking_assert (c_verify_type (type1));
+  gcc_checking_assert (c_verify_type (type2));
 
   if (TYPE_CANONICAL (type1) != TYPE_CANONICAL (type2)
       && !TYPE_STRUCTURAL_EQUALITY_P (type1)
@@ -2210,11 +2210,7 @@ array_to_pointer_conversion (location_t loc, tree exp)
 
   copy_warning (exp, orig_exp);
 
-  bool varmod = C_TYPE_VARIABLY_MODIFIED (restype);
-
-  ptrtype = build_pointer_type (restype);
-
-  C_TYPE_VARIABLY_MODIFIED (ptrtype) = varmod;
+  ptrtype = c_build_pointer_type (restype);
 
   if (INDIRECT_REF_P (exp))
     return convert (ptrtype, TREE_OPERAND (exp, 0));
@@ -2958,7 +2954,7 @@ build_access_with_size_for_counted_by (location_t loc, tree ref,
 {
   gcc_assert (c_flexible_array_member_type_p (TREE_TYPE (ref)));
   /* The result type of the call is a pointer to the flexible array type.  */
-  tree result_type = build_pointer_type (TREE_TYPE (ref));
+  tree result_type = c_build_pointer_type (TREE_TYPE (ref));
 
   tree call
     = build_call_expr_internal_loc (loc, IFN_ACCESS_WITH_SIZE,
@@ -5095,7 +5091,6 @@ build_unary_op (location_t location, enum tree_code code, tree xarg,
   tree eptype = NULL_TREE;
   const char *invalid_op_diag;
   bool int_operands;
-  bool varmod;
 
   int_operands = EXPR_INT_CONST_OPERANDS (xarg);
   if (int_operands)
@@ -5584,11 +5579,7 @@ build_unary_op (location_t location, enum tree_code code, tree xarg,
       gcc_assert (TREE_CODE (arg) != COMPONENT_REF
 		  || !DECL_C_BIT_FIELD (TREE_OPERAND (arg, 1)));
 
-      varmod = C_TYPE_VARIABLY_MODIFIED (argtype);
-
-      argtype = build_pointer_type (argtype);
-
-      C_TYPE_VARIABLY_MODIFIED (argtype) = varmod;
+      argtype = c_build_pointer_type (argtype);
 
       /* ??? Cope with user tricks that amount to offsetof.  Delete this
 	 when we have proper support for integer constant expressions.  */
