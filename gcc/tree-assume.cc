@@ -33,19 +33,17 @@ along with GCC; see the file COPYING3.  If not see
 #include "gimple-iterator.h"
 #include "gimple-range.h"
 #include "tree-dfa.h"
-#include "gimple-pretty-print.h"
-#include "tree-cfg.h"
 
-// An assume query utilizes the current range query to implement the assume
+// An assume query utilizes the current range query to implelemtn the assume
 // keyword.
 // For any return value of 1 from the function, it attempts to determine
-// which paths lead to a 1 value being returned. On those paths, it determines
+// which paths leads to a 1 value being returned. On those paths, what
 // the ranges of any ssa_names listed in bitmap P (usually the parm list for
-// the function), and combines them all.
+// the function) are, and combined them all.
 // These ranges are then set as the global ranges for those parms in this
 // function.
-// Other functions which refer to this function in an assume builtin
-// will then pick up these ranges for the parameters via the inferred range
+// Other functions which then refer to this function in an assume builtin
+// will then pick up these ranges for the paramters via the inferred range
 // mechanism.
 //   See gimple-range-infer.cc::gimple_infer_range::check_assume_func ()
 //
@@ -57,11 +55,11 @@ along with GCC; see the file COPYING3.  If not see
 //
 // a small temporary assume function consisting of
 // assume_f1 (int x) { return x == 1 || x == 4; }
-// is constructed by the front end, and optimized, at the very end of
+// is constructed by the front end, and optimzed, at the very end of
 // optimization, instead of generating code, we instead invoke the assume pass
 // which uses this query to set the the global value of parm x to [1,1][4,4]
 //
-// Meanwhile., my_func has been rewritten to be:
+// Meanwhile., my_Fund has been rewritten to be:
 //
 // my_func (int x_2)
 // {
@@ -70,23 +68,23 @@ along with GCC; see the file COPYING3.  If not see
 //   if (x_2 == 3)
 //
 // When ranger is processing the assume_builtin_call, it looks up the global
-// value of the parameter in assume_f1, which is [1,1][4,4].  It then registers
+// value of the paramter in assume_f1, which is [1,1][4,4].  It then registers
 // and inferred range at this statement setting the value x_2 to [1,1][4,4]
 //
-// Any uses of x_2 after this statement will now utilize this inferred range.
+// Any uses of x_2 after this statement will now utilzie this inferred range.
 //
-// When VRP processes if (x_2 == 3), it picks up the inferred range, and
+// When VRP precoesses if (x_2 == 3), it picks up the inferred range, and
 // determines that x_2 can never be 3, and will rewrite the branch to
 //   if (0 != 0)
 
 class assume_query
 {
 public:
-  assume_query (gimple_ranger *ranger, function *f, bitmap p);
+  assume_query (function *f, bitmap p);
 protected:
   inline void process_stmts (gimple *s, vrange &lhs_range)
   {
-    fur_depend src (s, &(m_ranger->gori ()), m_ranger);
+    fur_depend src (s, get_range_query (m_func));
     calculate_stmt (s, lhs_range, src);
     update_parms (src);
   }
@@ -97,8 +95,7 @@ protected:
 
   ssa_lazy_cache m_path;   // Values found on path
   ssa_lazy_cache m_parms;  // Cumulative parameter value calculated
-  gimple_ranger *m_ranger;
-  bitmap m_parm_list;	   // Parameter ssa-names list.
+  bitmap &m_parm_list;	   // Parameter ssa-names list.
   function *m_func;
 };
 
@@ -106,11 +103,11 @@ protected:
 // statement, try to calculate the range of each value in P that leads
 // to the return statement returning TRUE.
 
-assume_query::assume_query (gimple_ranger *ranger, function *f, bitmap p)
-  : m_ranger (ranger), m_parm_list (p), m_func (f)
+assume_query::assume_query (function *f, bitmap p) : m_parm_list (p),
+						     m_func (f)
 {
   basic_block exit_bb = EXIT_BLOCK_PTR_FOR_FN (f);
-  // If there is more than one predecessor to the exit block, bail.
+  // If there is more than one precessor to the exit block, bail.
   if (!single_pred_p (exit_bb))
     return;
 
@@ -131,7 +128,7 @@ assume_query::assume_query (gimple_ranger *ranger, function *f, bitmap p)
   if (!irange::supports_p (lhs_type))
     return;
 
-  // Only values of interest are when the return value is 1.  The definition
+  // Only values of interest are when the return value is 1.  The defintion
   // of the return value must be in the same block, or we have
   // complicated flow control we don't understand, and just return.
   unsigned prec = TYPE_PRECISION (lhs_type);
@@ -157,23 +154,14 @@ assume_query::assume_query (gimple_ranger *ranger, function *f, bitmap p)
     {
       tree name = ssa_name (x);
       tree type = TREE_TYPE (name);
-      Value_Range assume_range (type);
+      value_range assume_range (type);
       // Set the global range of NAME to anything calculated.
       if (m_parms.get_range (assume_range, name) && !assume_range.varying_p ())
-	{
-	  set_range_info (name, assume_range);
-	  if (dump_file)
-	    {
-	      print_generic_expr (dump_file, name, TDF_SLIM);
-	      fprintf (dump_file, " -> ");
-	      assume_range.dump (dump_file);
-	      fputc ('\n', dump_file);
-	    }
-	}
+	set_range_info (name, assume_range);
     }
 }
 
-// This function will update all the current values of interesting parameters.
+// This function Will update all the current value of interesting parameters.
 // It tries, in order:
 //    a) a range found via path calculations.
 //    b) range of the parm at SRC point in the IL. (either edge or stmt)
@@ -193,13 +181,13 @@ assume_query::update_parms (fur_source &src)
       tree type = TREE_TYPE (name);
 
       // Find a valu efrom calculations.
-      Value_Range glob_range (type);
+      value_range glob_range (type);
       if (!m_path.get_range (glob_range, name)
 	  && !src.get_operand (glob_range, name))
 	glob_range.set_varying (type);
 
       // Find any current value of parm, and combine them.
-      Value_Range parm_range (type);
+      value_range parm_range (type);
       if (m_parms.get_range (parm_range, name))
 	glob_range.union_ (parm_range);
 
@@ -220,13 +208,13 @@ assume_query::calculate_phi (gphi *phi, vrange &lhs_range)
   for (unsigned x= 0; x < gimple_phi_num_args (phi); x++)
     {
       tree arg = gimple_phi_arg_def (phi, x);
-      Value_Range arg_range (TREE_TYPE (arg));
+      value_range arg_range (TREE_TYPE (arg));
       edge e = gimple_phi_arg_edge (phi, x);
-      Value_Range edge_range (TREE_TYPE (arg));
+      value_range edge_range (TREE_TYPE (arg));
       // If we can't get an edge range, be conservative and assume the
       // edge can be taken.
       // NOte this can be either an ssa_name or a constant.
-      if (m_ranger->range_on_edge (edge_range, e, arg))
+      if (get_range_query (m_func)->range_on_edge (edge_range, e, arg))
 	{
 	  if (gimple_range_ssa_p (arg))
 	    {
@@ -265,7 +253,7 @@ assume_query::calculate_phi (gphi *phi, vrange &lhs_range)
 	    }
 	}
       // If this point is reached the edge needs processing.
-      fur_edge src (e, m_ranger);
+      fur_edge src (e, get_range_query (m_func));
       update_parms (src);
     }
 }
@@ -278,7 +266,7 @@ void
 assume_query::calculate_op (tree op, gimple *s, vrange &lhs, fur_source &src)
 {
   basic_block bb = gimple_bb (s);
-  Value_Range op_range (TREE_TYPE (op));
+  value_range op_range (TREE_TYPE (op));
   if (src.gori () &&
       src.gori ()->compute_operand_range (op_range, s, lhs, op, src)
       && !op_range.varying_p ())
@@ -341,9 +329,9 @@ public:
   bool gate (function *fun) final override { return fun->assume_function; }
   unsigned int execute (function *fun) final override
     {
-      // Create a bitmap of all the parameters in this function.
-      // Invoke the assume_query to determine what values these parameters
-      // have when the function returns TRUE, and set the global values of
+      // Create a bitmap of all the paramters in this function.
+      // Invoke the assume_query to detemine what values these parameters
+      // have when the function returns TRUE, and set the globals value of
       // those parameters in this function based on that.  This will later be
       // utilized by ranger when prcessing the builtin_assumer function.
       auto_bitmap decls;
@@ -353,7 +341,7 @@ public:
 	  if (!name || !gimple_range_ssa_p (name))
 	    continue;
 	  tree type = TREE_TYPE (name);
-	  if (!Value_Range::supports_type_p (type))
+	  if (!value_range::supports_type_p (type))
 	    continue;
 	  bitmap_set_bit (decls, SSA_NAME_VERSION (name));
 	}
@@ -361,15 +349,12 @@ public:
       if (bitmap_empty_p (decls))
 	return TODO_discard_function;
 
-      gimple_ranger *ranger = enable_ranger (fun);
+      enable_ranger (fun);
 
       // This assume query will set any global values required.
-      assume_query query (ranger, fun, decls);
+      assume_query query (fun, decls);
 
       disable_ranger (fun);
-      if (dump_file)
-	gimple_dump_cfg (dump_file, dump_flags & ~TDF_DETAILS);
-
       return TODO_discard_function;
     }
 
