@@ -1603,6 +1603,16 @@ run_gcc (unsigned argc, char *argv[])
 	  global_dc->set_show_highlight_colors (option->value);
 	  break;
 
+	case OPT_pie:
+	case OPT_shared:
+	case OPT_static_pie:
+	  pie_or_shared = true;
+	  break;
+
+	case OPT_no_pie:
+	  pie_or_shared = false;
+	  break;
+
 	default:
 	  break;
 	}
