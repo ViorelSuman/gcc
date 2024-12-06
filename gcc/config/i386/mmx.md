@@ -1144,7 +1144,7 @@
 	   (eq:V2SI (match_operand:V2SF 1 "nonimmediate_operand")
 		    (match_operand:V2SF 2 "nonimmediate_operand")))
       (unspec [(const_int 0)] UNSPEC_3DNOW)])]
-  "TARGET_3DNOW"
+"TARGET_3DNOW"
   "ix86_fixup_binary_operands_no_copy (EQ, V2SFmode, operands);")
 
 (define_insn "*mmx_eqv2sf3"
