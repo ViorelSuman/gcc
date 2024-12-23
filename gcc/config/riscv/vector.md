@@ -7779,7 +7779,7 @@
 	(unspec:<V_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>          1 "vector_mask_operand"   "vmWc1")
-	     (match_operand               5 "vector_length_operand" "  rvl")
+	     (match_operand               5 "vector_length_operand" "   rK")
 	     (match_operand               6 "const_int_operand"     "    i")
 	     (match_operand               7 "const_int_operand"     "    i")
 	     (reg:SI VL_REGNUM)
@@ -7822,7 +7822,7 @@
 	(unspec:<V_EXT_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>           1 "vector_mask_operand"   "vmWc1")
-	     (match_operand                5 "vector_length_operand" "  rvl")
+	     (match_operand                5 "vector_length_operand" "   rK")
 	     (match_operand                6 "const_int_operand"     "    i")
 	     (match_operand                7 "const_int_operand"     "    i")
 	     (reg:SI VL_REGNUM)
@@ -7865,7 +7865,7 @@
 	(unspec:<V_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>          1 "vector_mask_operand"   "vmWc1")
-	     (match_operand               5 "vector_length_operand" "  rvl")
+	     (match_operand               5 "vector_length_operand" "   rK")
 	     (match_operand               6 "const_int_operand"     "    i")
 	     (match_operand               7 "const_int_operand"     "    i")
 	     (reg:SI VL_REGNUM)
@@ -7912,7 +7912,7 @@
 	(unspec:<V_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>          1 "vector_mask_operand"   "vmWc1")
-	     (match_operand               5 "vector_length_operand" "  rvl")
+	     (match_operand               5 "vector_length_operand" "   rK")
 	     (match_operand               6 "const_int_operand"     "    i")
 	     (match_operand               7 "const_int_operand"     "    i")
 	     (match_operand               8 "const_int_operand"     "    i")
@@ -7963,7 +7963,7 @@
 	(unspec:<V_EXT_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>           1 "vector_mask_operand"   "vmWc1")
-	     (match_operand                5 "vector_length_operand" "  rvl")
+	     (match_operand                5 "vector_length_operand" "   rK")
 	     (match_operand                6 "const_int_operand"     "    i")
 	     (match_operand                7 "const_int_operand"     "    i")
 	     (match_operand                8 "const_int_operand"     "    i")
