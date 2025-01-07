@@ -451,10 +451,9 @@ expand_target_clones (struct cgraph_node *node, bool definition)
    This optimisation might pick the wrong version in some cases, since knowing
    that we meet the target requirements for a matching callee version does not
    tell us that we won't also meet the target requirements for a higher
-   priority callee version at runtime.  Since this is longstanding behavior
-   for x86 and powerpc, we preserve it for those targets, but skip the
-   optimisation for targets that use the "target_version" attribute for
-   multi-versioning.  */
+   priority callee version at runtime.  Since this is longstanding behaviour
+   for x86 and powerpc, we preserve it for those targets, but skip the optimisation
+   for targets that use the "target_version" attribute for multi-versioning.  */
 
 static void
 redirect_to_specific_clone (cgraph_node *node)
