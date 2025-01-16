@@ -9,6 +9,8 @@
 #define __memx  /* empty */
 #endif
 
+__extension__ typedef __int24 int24_t;
+
 #define NC __attribute__((noipa))
 
 void NC vfun (char n, ...)
