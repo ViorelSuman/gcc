@@ -2402,7 +2402,7 @@
 	  [(match_operand:V_VLS   0 "memory_operand"           "   +m,     m")
 	   (unspec:<VM>
 	    [(match_operand:<VM>  1 "vector_mask_operand"      "vmWc1, vmWc1")
-	     (match_operand       4 "vector_length_operand"    "   rK,    rK")
+	     (match_operand       4 "vector_length_operand"    "  rvl,   rvl")
 	     (match_operand       5 "const_int_operand"        "    i,     i")
 	     (reg:SI VL_REGNUM)
 	     (reg:SI VTYPE_REGNUM)] UNSPEC_VPREDICATE)
@@ -5306,7 +5306,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm, vm,  Wc1,Wc1")
-	     (match_operand 6 "vector_length_operand"    " rK, rK,   rK, rK")
+	     (match_operand 6 "vector_length_operand"    "rvl,rvl,  rvl,rvl")
 	     (match_operand 7 "const_int_operand"        "  i,  i,    i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i,    i,  i")
 	     (match_operand 9 "const_int_operand"        "  i,  i,    i,  i")
@@ -5332,7 +5332,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -5361,7 +5361,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -5409,7 +5409,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -5439,7 +5439,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -5504,7 +5504,7 @@
 	(if_then_else:V_VLSI_D
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"       " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"          " rK, rK")
+	     (match_operand 5 "vector_length_operand"          "rvl,rvl")
 	     (match_operand 6 "const_int_operand"              "  i,  i")
 	     (match_operand 7 "const_int_operand"              "  i,  i")
 	     (match_operand 8 "const_int_operand"              "  i,  i")
@@ -5535,7 +5535,7 @@
 	(if_then_else:V_VLSI_D
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"       " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"          " rK, rK")
+	     (match_operand 5 "vector_length_operand"          "rvl,rvl")
 	     (match_operand 6 "const_int_operand"              "  i,  i")
 	     (match_operand 7 "const_int_operand"              "  i,  i")
 	     (match_operand 8 "const_int_operand"              "  i,  i")
@@ -5588,7 +5588,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm, vm,Wc1,Wc1")
-	     (match_operand 6 "vector_length_operand"    " rK, rK, rK, rK")
+	     (match_operand 6 "vector_length_operand"    "rvl,rvl,rvl,rvl")
 	     (match_operand 7 "const_int_operand"        "  i,  i,  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i,  i,  i")
 	     (match_operand 9 "const_int_operand"        "  i,  i,  i,  i")
@@ -5614,7 +5614,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -5643,7 +5643,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -5693,7 +5693,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -5723,7 +5723,7 @@
 	(if_then_else:V_VLSI
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -5788,7 +5788,7 @@
 	(if_then_else:V_VLSI_D
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"       " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"          " rK, rK")
+	     (match_operand 5 "vector_length_operand"          "rvl,rvl")
 	     (match_operand 6 "const_int_operand"              "  i,  i")
 	     (match_operand 7 "const_int_operand"              "  i,  i")
 	     (match_operand 8 "const_int_operand"              "  i,  i")
@@ -5819,7 +5819,7 @@
 	(if_then_else:V_VLSI_D
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"       " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"          " rK, rK")
+	     (match_operand 5 "vector_length_operand"          "rvl,rvl")
 	     (match_operand 6 "const_int_operand"              "  i,  i")
 	     (match_operand 7 "const_int_operand"              "  i,  i")
 	     (match_operand 8 "const_int_operand"              "  i,  i")
@@ -6080,7 +6080,7 @@
 	    [(and:VB_VLS
 	       (match_operand:VB_VLS 1 "vector_mask_operand" "vmWc1")
 	       (match_operand:VB_VLS 2 "register_operand"    "   vr"))
-	     (match_operand 3 "vector_length_operand"        "   rK")
+	     (match_operand 3 "vector_length_operand"        "  rvl")
 	     (match_operand 4 "const_int_operand"            "    i")
 	     (reg:SI VL_REGNUM)
 	     (reg:SI VTYPE_REGNUM)] UNSPEC_VPREDICATE)))]
@@ -6475,7 +6475,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,vm,Wc1,Wc1")
-	     (match_operand 6 "vector_length_operand"    " rK,rK, rK, rK")
+	     (match_operand 6 "vector_length_operand"    "rvl,rvl,rvl,rvl")
 	     (match_operand 7 "const_int_operand"        "  i, i,  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i, i,  i,  i")
 	     (match_operand 9 "const_int_operand"        "  i, i,  i,  i")
@@ -6505,7 +6505,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -6538,7 +6538,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -6594,7 +6594,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -6628,7 +6628,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -6687,7 +6687,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,vm,Wc1,Wc1")
-	     (match_operand 6 "vector_length_operand"    " rK,rK, rK, rK")
+	     (match_operand 6 "vector_length_operand"    "rvl,rvl,rvl,rvl")
 	     (match_operand 7 "const_int_operand"        "  i, i,  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i, i,  i,  i")
 	     (match_operand 9 "const_int_operand"        "  i, i,  i,  i")
@@ -6718,7 +6718,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -6752,7 +6752,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand" " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"    " rK, rK")
+	     (match_operand 5 "vector_length_operand"    "rvl,rvl")
 	     (match_operand 6 "const_int_operand"        "  i,  i")
 	     (match_operand 7 "const_int_operand"        "  i,  i")
 	     (match_operand 8 "const_int_operand"        "  i,  i")
@@ -6810,7 +6810,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"  " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"     " rK, rK")
+	     (match_operand 5 "vector_length_operand"     "rvl,rvl")
 	     (match_operand 6 "const_int_operand"         "  i,  i")
 	     (match_operand 7 "const_int_operand"         "  i,  i")
 	     (match_operand 8 "const_int_operand"         "  i,  i")
@@ -6845,7 +6845,7 @@
 	(if_then_else:V_VLSF
 	  (unspec:<VM>
 	    [(match_operand:<VM> 1 "vector_mask_operand"    " vm,Wc1")
-	     (match_operand 5 "vector_length_operand"       " rK, rK")
+	     (match_operand 5 "vector_length_operand"       "rvl,rvl")
 	     (match_operand 6 "const_int_operand"           "  i,  i")
 	     (match_operand 7 "const_int_operand"           "  i,  i")
 	     (match_operand 8 "const_int_operand"           "  i,  i")
@@ -7780,7 +7780,7 @@
 	(unspec:<V_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>          1 "vector_mask_operand"   "vmWc1")
-	     (match_operand               5 "vector_length_operand" "   rK")
+	     (match_operand               5 "vector_length_operand" "  rvl")
 	     (match_operand               6 "const_int_operand"     "    i")
 	     (match_operand               7 "const_int_operand"     "    i")
 	     (reg:SI VL_REGNUM)
@@ -7823,7 +7823,7 @@
 	(unspec:<V_EXT_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>           1 "vector_mask_operand"   "vmWc1")
-	     (match_operand                5 "vector_length_operand" "   rK")
+	     (match_operand                5 "vector_length_operand" "  rvl")
 	     (match_operand                6 "const_int_operand"     "    i")
 	     (match_operand                7 "const_int_operand"     "    i")
 	     (reg:SI VL_REGNUM)
@@ -7866,7 +7866,7 @@
 	(unspec:<V_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>          1 "vector_mask_operand"   "vmWc1")
-	     (match_operand               5 "vector_length_operand" "   rK")
+	     (match_operand               5 "vector_length_operand" "  rvl")
 	     (match_operand               6 "const_int_operand"     "    i")
 	     (match_operand               7 "const_int_operand"     "    i")
 	     (reg:SI VL_REGNUM)
@@ -7913,7 +7913,7 @@
 	(unspec:<V_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>          1 "vector_mask_operand"   "vmWc1")
-	     (match_operand               5 "vector_length_operand" "   rK")
+	     (match_operand               5 "vector_length_operand" "  rvl")
 	     (match_operand               6 "const_int_operand"     "    i")
 	     (match_operand               7 "const_int_operand"     "    i")
 	     (match_operand               8 "const_int_operand"     "    i")
@@ -7964,7 +7964,7 @@
 	(unspec:<V_EXT_LMUL1>
 	  [(unspec:<VM>
 	    [(match_operand:<VM>           1 "vector_mask_operand"   "vmWc1")
-	     (match_operand                5 "vector_length_operand" "   rK")
+	     (match_operand                5 "vector_length_operand" "  rvl")
 	     (match_operand                6 "const_int_operand"     "    i")
 	     (match_operand                7 "const_int_operand"     "    i")
 	     (match_operand                8 "const_int_operand"     "    i")
