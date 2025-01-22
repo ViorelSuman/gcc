@@ -5862,12 +5862,9 @@ cp_walk_subtrees (tree *tp, int *walk_subtrees_p, walk_tree_fn func,
       break;
 
     case INTEGER_TYPE:
-      if (processing_template_decl)
-	{
-	  /* Removed from walk_type_fields in r119481.  */
-	  WALK_SUBTREE (TYPE_MIN_VALUE (t));
-	  WALK_SUBTREE (TYPE_MAX_VALUE (t));
-	}
+      /* Removed from walk_type_fields in r119481.  */
+      WALK_SUBTREE (TYPE_MIN_VALUE (t));
+      WALK_SUBTREE (TYPE_MAX_VALUE (t));
       break;
 
     default:
