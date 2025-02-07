@@ -258,16 +258,14 @@ expr_loc_or_loc (const_tree expr, location_t or_loc)
    for C++ for/while loops with variable declaration as condition.  COND_PREP
    is a BIND_EXPR with the declaration and initialization of the condition
    variable, into which COND, BODY, continue label if needed and INCR if
-   non-NULL should be appended, and COND_CLEANUP is number of nested
-   CLEANUP_STMT -> TRY_FINALLY_EXPR statements at the end.  If non-NULL,
-   COND, BODY, continue label if needed and INCR if non-NULL should be
-   appended to the body of the COND_CLEANUP's nested TRY_FINALLY_EXPR.  */
+   non-NULL should be appended, and COND_CLEANUP are statements which should
+   be evaluated after that or if anything in COND, BODY or INCR throws.  */
 
 static void
 genericize_c_loop (tree *stmt_p, location_t start_locus, tree cond, tree body,
-		   tree incr, tree name, bool cond_is_first,
-		   int *walk_subtrees, void *data, walk_tree_fn func,
-		   walk_tree_lh lh)
+		   tree incr, tree name, tree cond_prep, tree cond_cleanup,
+		   bool cond_is_first, int *walk_subtrees, void *data,
+		   walk_tree_fn func, walk_tree_lh lh)
 {
   tree blab, clab;
   tree entry = NULL, exit = NULL, t;
@@ -280,6 +278,7 @@ genericize_c_loop (tree *stmt_p, location_t start_locus, tree cond, tree body,
   walk_tree_1 (&cond_prep, func, data, NULL, lh);
   walk_tree_1 (&cond, func, data, NULL, lh);
   walk_tree_1 (&incr, func, data, NULL, lh);
+  walk_tree_1 (&cond_cleanup, func, data, NULL, lh);
 
   blab = begin_bc_block (bc_break, start_locus);
   clab = begin_bc_block (bc_continue, start_locus);
@@ -292,8 +291,7 @@ genericize_c_loop (tree *stmt_p, location_t start_locus, tree cond, tree body,
   if (name)
     release_named_bc (name);
 
-  /* If condition is zero don't generate a loop construct.  */
-  if (cond && integer_zerop (cond))
+  if (cond_prep)
     {
       /* The C++ cases of
 	 while (A x = 42) body;
@@ -311,24 +309,36 @@ genericize_c_loop (tree *stmt_p, location_t start_locus, tree cond, tree body,
 	 EXPR;
 	 goto top;
 
-	 appended into COND_PREP body or body of some TRY_FINALLY_EXPRs
-	 at the end of COND_PREP.  */
+	 or
+
+	 try {
+	   if (COND); else break;
+	   BODY;
+	   cont:
+	   EXPR;
+	 } finally {
+	   COND_CLEANUP
+	 }
+
+	 appended into COND_PREP body.  */
       gcc_assert (cond_is_first && TREE_CODE (cond_prep) == BIND_EXPR);
       tree top = build1 (LABEL_EXPR, void_type_node,
 			 create_artificial_label (start_locus));
       exit = build1 (GOTO_EXPR, void_type_node, LABEL_EXPR_LABEL (top));
       append_to_statement_list (top, &outer_stmt_list);
       append_to_statement_list (cond_prep, &outer_stmt_list);
+      stmt_list = BIND_EXPR_BODY (cond_prep);
+      BIND_EXPR_BODY (cond_prep) = NULL_TREE;
       stmt_list_p = &BIND_EXPR_BODY (cond_prep);
-      if (cond_cleanup)
-	for (unsigned depth = tree_to_uhwi (cond_cleanup); depth; --depth)
-	  {
-	    t = tsi_stmt (tsi_last (*stmt_list_p));
-	    gcc_assert (TREE_CODE (t) == TRY_FINALLY_EXPR);
-	    stmt_list_p = &TREE_OPERAND (t, 0);
-	  }
-      stmt_list = *stmt_list_p;
-      *stmt_list_p = NULL_TREE;
+      if (cond_cleanup && TREE_SIDE_EFFECTS (cond_cleanup))
+	{
+	  t = build2_loc (EXPR_LOCATION (cond_cleanup), TRY_FINALLY_EXPR,
+			  void_type_node, NULL_TREE, cond_cleanup);
+	  append_to_statement_list (t, &stmt_list);
+	  *stmt_list_p = stmt_list;
+	  stmt_list_p = &TREE_OPERAND (t, 0);
+	  stmt_list = NULL_TREE;
+	}
       tree after_cond = create_artificial_label (cond_locus);
       tree goto_after_cond = build1 (GOTO_EXPR, void_type_node, after_cond);
       t = build1 (GOTO_EXPR, void_type_node, get_bc_label (bc_break));
@@ -467,7 +477,8 @@ genericize_for_stmt (tree *stmt_p, int *walk_subtrees, void *data,
     }
 
   genericize_c_loop (&loop, EXPR_LOCATION (stmt), FOR_COND (stmt),
-		     FOR_BODY (stmt), FOR_EXPR (stmt), FOR_NAME (stmt), 1,
+		     FOR_BODY (stmt), FOR_EXPR (stmt), FOR_NAME (stmt),
+		     FOR_COND_PREP (stmt), FOR_COND_CLEANUP (stmt), 1,
 		     walk_subtrees, data, func, lh);
   append_to_statement_list (loop, &expr);
   if (expr == NULL_TREE)
@@ -483,7 +494,8 @@ genericize_while_stmt (tree *stmt_p, int *walk_subtrees, void *data,
 {
   tree stmt = *stmt_p;
   genericize_c_loop (stmt_p, EXPR_LOCATION (stmt), WHILE_COND (stmt),
-		     WHILE_BODY (stmt), NULL_TREE, WHILE_NAME (stmt), 1,
+		     WHILE_BODY (stmt), NULL_TREE, WHILE_NAME (stmt),
+		     WHILE_COND_PREP (stmt), WHILE_COND_CLEANUP (stmt), 1,
 		     walk_subtrees, data, func, lh);
 }
 
@@ -495,8 +507,8 @@ genericize_do_stmt (tree *stmt_p, int *walk_subtrees, void *data,
 {
   tree stmt = *stmt_p;
   genericize_c_loop (stmt_p, EXPR_LOCATION (stmt), DO_COND (stmt),
-		     DO_BODY (stmt), NULL_TREE, DO_NAME (stmt), 0,
-		     walk_subtrees, data, func, lh);
+		     DO_BODY (stmt), NULL_TREE, DO_NAME (stmt),
+		     NULL_TREE, NULL_TREE, 0, walk_subtrees, data, func, lh);
 }
 
 /* Genericize a SWITCH_STMT node *STMT_P by turning it into a SWITCH_EXPR.  */
