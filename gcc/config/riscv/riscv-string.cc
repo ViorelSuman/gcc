@@ -1626,7 +1626,7 @@ expand_vec_setmem (rtx dst_in, rtx length_in, rtx fill_value_in)
     }
   else
     {
-      if (!satisfies_constraint_K (info.avl))
+      if (!satisfies_constraint_vl (info.avl))
 	info.avl = force_reg (Pmode, info.avl);
       emit_nonvlmax_insn (code_for_pred_broadcast (info.vmode),
 			  riscv_vector::UNARY_OP, broadcast_ops, info.avl);
@@ -1694,7 +1694,7 @@ expand_vec_cmpmem (rtx result_out, rtx blk_a_in, rtx blk_b_in, rtx length_in)
     }
   else
     {
-      if (!satisfies_constraint_K (length_in))
+      if (!satisfies_constraint_vl (length_in))
 	      length_in = force_reg (Pmode, length_in);
 
       rtx memmask = CONSTM1_RTX (mask_mode);
