@@ -11886,7 +11886,8 @@ package body Sem_Ch12 is
          if Requires_Conformance_Checking (Formal) then
             declare
                I_Pack : constant Entity_Id := Make_Temporary (Loc, 'P');
-               I_Nam : Node_Id;
+               I_Nam  : Node_Id;
+
             begin
                Set_Is_Internal (I_Pack);
                Mutate_Ekind (I_Pack, E_Package);
