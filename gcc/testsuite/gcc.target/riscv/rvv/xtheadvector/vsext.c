@@ -5,7 +5,7 @@
 
 struct a
 {
-  int b[10];
+  int b[];
 } c (vint32m4_t), d;
 
 char e;
