@@ -17177,10 +17177,6 @@ tsubst (tree t, tree args, tsubst_flags_t complain, tree in_decl)
 
     case UNBOUND_CLASS_TEMPLATE:
       {
-	++processing_template_decl;
-	tree ctx = tsubst_entering_scope (TYPE_CONTEXT (t), args,
-					  complain, in_decl);
-	--processing_template_decl;
 	tree name = TYPE_IDENTIFIER (t);
 	if (name == error_mark_node)
 	  return error_mark_node;
@@ -17192,8 +17188,8 @@ tsubst (tree t, tree args, tsubst_flags_t complain, tree in_decl)
 
 	if (parm_list && TMPL_PARMS_DEPTH (parm_list) > 1)
 	  ++processing_template_decl;
-	tree ctx = tsubst_aggr_type (TYPE_CONTEXT (t), args, complain,
-				     in_decl, /*entering_scope=*/1);
+	tree ctx = tsubst_entering_scope (TYPE_CONTEXT (t), args,
+					  complain, in_decl);
 	if (parm_list && TMPL_PARMS_DEPTH (parm_list) > 1)
 	  --processing_template_decl;
 	if (ctx == error_mark_node)
