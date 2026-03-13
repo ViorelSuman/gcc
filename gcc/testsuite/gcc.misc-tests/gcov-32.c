@@ -19,7 +19,7 @@ debug_after_labels (int *itr)
   for (; *itr; ++itr)
     {
       sfun fn = getfn (*itr);
-      if (setjmp (jmpbuf) == 0)
+      if (sigsetjmp (jmpbuf, 0) == 0)
 	fn ();
     }
 }
